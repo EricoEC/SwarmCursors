@@ -1,8 +1,81 @@
 # Swarm Cursors
 
+[English](#english) | [简体中文](#简体中文)
+
+## English
+
+A Safari extension that rebuilds any webpage before your eyes. The page is cleared, then a swarm of colorful cursors draws selection boxes, types text character by character, and duplicates components, revealing the real webpage as they go.
+
+**[Download on the App Store](https://apps.apple.com/app/id6832484055)**
+
+- iOS / iPadOS 15+, macOS 11+, visionOS 1.0+
+- Safari Web Extension and native SwiftUI settings app in a single project
+- Pages remain clickable, scrollable, and editable throughout the reconstruction
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| Global toggle | Toggle ON/OFF with a single click on the toolbar button. The badge displays the current state, synchronized with the app's global drawing setting. |
+| Build speed | 1× / 2× / 3×, preserving the engine's original pacing. |
+| Cursor count | Automatically estimated, with additional cursors deployed when tasks accumulate; or manually fixed at 6–48. |
+| Sound | Toggle keyboard and click sound effects. |
+| Live updates | Newly appearing pop-ups and toasts are drawn individually; dismissed elements are erased by cursors. |
+| SPA navigation | Rebuilds the new view and continues drawing after client-side route changes. |
+| Native interaction | Masking affects rendering only; hit testing remains handled by the real webpage. |
+
+## Usage
+
+1. Open the app and enable the Safari extension (Settings → Apps → Safari → Extensions → Swarm Cursors on applicable iOS/iPadOS versions; Safari → Settings → Extensions on macOS).
+2. Use the toolbar button to toggle ON/OFF. When ON, pages are automatically reconstructed across websites; when OFF, the effect is disabled.
+3. Adjust speed, cursor count, and sound in the app's Studio. Changes take effect on the next page load.
+
+## How It Works
+
+**Masking:** `content/mask.js` marks elements awaiting reconstruction as invisible using `opacity` at `document_start`. The page retains its own background, with no additional canvas overlay.
+
+**Task ownership:** The engine scans elements and creates drawing tasks, each associated with a real DOM node. A node is unmasked only after its drawing task is complete. Text containers are not revealed before their text tasks finish.
+
+**Ordering:** Drawing and stacking follow the page's stacking keys, with backgrounds drawn before foregrounds. Newly appearing nodes follow the same ordering rules.
+
+**Fallback:** If the engine is absent or fails to start, the entire page is restored at once, without individual element fade-ins.
+
+## Project Structure
+
+```text
+App/              SwiftUI app (Studio, Guide, About)
+Extension/        Safari extension host and native messaging bridge
+web-extension/    Manifest, background, content (mask.js / swarm.js)
+tools/            build-extension.mjs, install-macos.sh, tests/
+```
+
+## Build
+
+```bash
+node tools/build-extension.mjs          # Generate web-extension/content
+bash tools/install-macos.sh             # Build, sign, and replace the app in /Applications
+```
+
+Run tests:
+
+```bash
+node tools/tests/visual-fidelity.cjs
+node tools/tests/adaptive-workers.cjs
+node tools/tests/ancestor-handoff.cjs
+node tools/tests/switch-regression.mjs
+```
+
+## Acknowledgements
+
+The animation is inspired by Joel Califa's Swarm.
+
+---
+
+## 简体中文
+
 把任意网页重新「建造」一遍的 Safari 扩展：页面先被清空，一群彩色光标当着你的面绘制选框、逐字键入、复制组件，最后落在真实网页上。
 
-App Store下载链接：https://apps.apple.com/app/id6832484055
+**[在 App Store 下载](https://apps.apple.com/app/id6832484055)**
 
 - iOS / iPadOS 15+，macOS 11+，visionOS 1.0+
 - Safari Web Extension + 原生 SwiftUI 设置 App（同一个工程）
